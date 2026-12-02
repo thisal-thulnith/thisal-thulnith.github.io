@@ -1203,7 +1203,7 @@ ol.hero-pillars { display: grid; grid-template-columns: repeat(3, 1fr); margin: 
 .b-top { display: flex; align-items: baseline; gap: 14px; font-size: 12px; letter-spacing: .13em; text-transform: uppercase; color: var(--muted); }
 .b-no { color: var(--accent); font-variant-numeric: tabular-nums; }
 .b-status { margin-left: auto; }
-.b-title { font-size: clamp(30px, min(6vw, 9svh), 84px); font-weight: 500; letter-spacing: -.05em; line-height: 1; white-space: nowrap; transform: translateZ(34px); transform-origin: 0 50%; }
+.b-title { font-size: min(clamp(30px, min(6vw, 9svh), 84px), calc(var(--bw, 70vw) * 1.8 / var(--len, 10))); font-weight: 500; letter-spacing: -.05em; line-height: 1; white-space: nowrap; transform: translateZ(34px); transform-origin: 0 50%; }
 
 /* The three frames of the storyboard */
 .shots { list-style: none; display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: clamp(8px, 1vw, 14px); min-height: 0; transform-style: preserve-3d; }

@@ -93,6 +93,18 @@ const SKETCH = {
     <rect x="142" y="22" width="42" height="76" rx="8"/><line x1="156" y1="90" x2="170" y2="90"/>
     <g stroke="${ACCENT}"><rect x="62" y="58" width="50" height="20" rx="6"/><rect x="149" y="50" width="28" height="15" rx="5"/></g>
     <line x1="28" y1="48" x2="70" y2="48" stroke-opacity=".4"/><line x1="149" y1="38" x2="168" y2="38" stroke-opacity=".4"/>`,
+  // Daily candles, with the day the model picked in orange.
+  confluence: `${[[34, 52, 70, 58, 66], [52, 40, 62, 46, 56], [70, 46, 72, 50, 64], [88, 30, 58, 36, 50], [106, 24, 50, 28, 44], [124, 34, 60, 40, 54], [142, 18, 44, 22, 36], [160, 10, 36, 14, 28]]
+    .map(([x, hi, lo, top, bottom], k) => `<line x1="${x}" y1="${hi}" x2="${x}" y2="${lo}"${k === 6 ? ` stroke="${ACCENT}"` : ' stroke-opacity=".6"'}/>
+      <rect x="${x - 5}" y="${top}" width="10" height="${bottom - top}" rx="1.5"${k === 6 ? ` stroke="${ACCENT}" fill="${ACCENT}"` : ' fill="#08080A"'}/>`).join("")}
+    <line x1="20" y1="94" x2="180" y2="94" stroke-opacity=".3"/>
+    <path d="M142 54v24m-6-6 6 6 6-6" stroke="${ACCENT}"/>`,
+  // Leads go into a funnel; one comes out, and a person approves it.
+  symular: `<circle cx="64" cy="10" r="4" stroke-opacity=".6"/><circle cx="92" cy="7" r="4" stroke-opacity=".6"/><circle cx="118" cy="11" r="4" stroke-opacity=".6"/><circle cx="142" cy="8" r="4" stroke-opacity=".6"/>
+    <path d="M44 22h112l-40 40v22h-32v-22z"/>
+    <line x1="64" y1="34" x2="136" y2="34" stroke-opacity=".35"/>
+    <circle cx="100" cy="98" r="5" stroke="${ACCENT}" fill="${ACCENT}"/>
+    <path d="M118 96l6 6 12-13" stroke="${ACCENT}"/>`,
   // A pile of documents becomes one answer.
   construction: `<rect x="22" y="28" width="58" height="70" rx="3" stroke-opacity=".3"/><rect x="31" y="20" width="58" height="70" rx="3" stroke-opacity=".55"/>
     <rect x="40" y="12" width="58" height="70" rx="3" fill="#08080A"/>

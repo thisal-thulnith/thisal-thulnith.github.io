@@ -6,6 +6,8 @@ Save one picture for each project in this folder, named after the project:
 |---|---|
 | StockNetwork | `stocknetwork.jpg` |
 | Zorum AI | `zorum.jpg` |
+| ConfluenceAI | `confluence.jpg` |
+| SymularAI Sales Pipeline | `symular.jpg` |
 | Sinhala Whisper | `whisper.jpg` |
 | Buff Salon AI | `buffsalon.jpg` |
 | Sales Agent | `sales.jpg` |

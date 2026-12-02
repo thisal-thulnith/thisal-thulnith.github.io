@@ -77,7 +77,7 @@ const visual = (p) => (p.image ? `<img src="${esc(p.image)}" alt="">` : diagramW
 const board = (p, i) => `
   <article class="board" data-i="${i}" data-side="${i % 2 ? -1 : 1}" aria-labelledby="b-${p.id}">
     <header class="b-top"><span class="b-no">${pad2(i + 1)}</span><span>${esc(p.kind)}</span><span class="b-status">${esc(p.status)}</span></header>
-    <h3 class="b-title" id="b-${p.id}">${esc(p.title)}</h3>
+    <h3 class="b-title" id="b-${p.id}" style="--len:${Math.max(p.title.length, 10)}">${esc(p.title)}</h3>
     <ol class="shots">
       <li class="shot shot-idea"><span class="shot-no">01 · The idea</span>${sketch(p)}<p class="shot-text">${esc(pitches[p.id] || p.short)}</p></li>
       <li class="shot shot-how"><span class="shot-no">02 · How it works</span>${

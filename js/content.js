@@ -145,6 +145,49 @@ export const projects = [
     link: { label: "zorumai.com", url: "https://zorumai.com" },
   },
   {
+    id: "confluence",
+    title: "ConfluenceAI",
+    short: "A daily machine-learning trade signal for crypto futures, explained and tracked live",
+    kind: "ML trade signals",
+    status: "Paper trading",
+    role: "Modelling and build",
+    art: "chart",
+    color: "#0E0F11",
+    ink: "light",
+    metric: { value: "+0.08R", label: "a trade over 678 out-of-sample trades, against \u22120.06R for random picks" },
+    summary:
+      "A daily machine-learning trade signal for Binance futures. Every pick comes with its reasons, and every call is tracked live to the close. Paper trading only.",
+    built: [
+      "Trained 18 LightGBM models on 591 Binance coins, with TreeSHAP reasons for each pick.",
+      "Walk-forward tested: +0.08R a trade over 678 out-of-sample trades, against \u22120.06R for random picks.",
+      "Built nine on-demand AI agent leads with 23 specialists, and a pre-trade risk manager.",
+    ],
+    flow: ["Market data, 591 coins", "18 LightGBM models", "TreeSHAP reasons", "Pre-trade risk check", "Daily signal"],
+    stack: ["Python", "LightGBM", "SHAP", "Binance API"],
+    link: { label: "GitHub", url: "https://github.com/thisal-thulnith/trading_platform" },
+  },
+  {
+    id: "symular",
+    title: "SymularAI Sales Pipeline",
+    short: "Finds leads, runs AI outreach and tracks every deal to the sale",
+    kind: "AI outreach & CRM",
+    status: "Internal tool",
+    role: "Build and integration",
+    art: "devices",
+    color: "#E6E1D4",
+    ink: "dark",
+    metric: { value: "15 min", label: "between autopilot runs that find and score new leads" },
+    summary:
+      "Finds leads, runs AI outreach on email, WhatsApp and LinkedIn, and tracks every deal to the sale. The AI drafts each reply; a person approves it before it goes.",
+    built: [
+      "Merged an open-source lead finder and CRM into one Next.js and Python app.",
+      "Autopilot finds and scores leads every 15 minutes, and AI drafts replies a person approves.",
+      "Added sending safety: verified emails, warm-only WhatsApp and bounce auto-pause.",
+    ],
+    flow: ["Lead finder", "Lead scoring", "AI outreach draft", "A person approves", "CRM to the sale"],
+    stack: ["Next.js", "Python"],
+  },
+  {
     id: "whisper",
     title: "Sinhala Whisper",
     short: "Open-source speech-to-text for a low-resource language",
@@ -246,6 +289,8 @@ export const services = [
 export const pitches = {
   stocknetwork: "Seven AI analysts, live for 500+ investors.",
   zorum: "AI agents that run a shop's WhatsApp.",
+  confluence: "A daily trade signal that explains itself.",
+  symular: "Outreach drafted by AI, approved by a person.",
   whisper: "Speech-to-text for an overlooked language.",
   buffsalon: "A booking agent on two models.",
   sales: "A sales agent on web and mobile.",
@@ -256,7 +301,7 @@ export const pitches = {
 export const story = [
   { big: "2024", title: "A question.", text: "Foundation in Computer Science with AI. 1st at SSQCAS." },
   { big: "24–25", title: "First real users.", text: "AI/ML intern at Trinet Innovations." },
-  { big: "2025", title: "CodeGen International.", text: "Trainee. A BSc in Computer Science with AI begins." },
+  { big: "2025", title: "CodeGen International.", text: "Trainee, AI/ML research and product." },
   { big: "2026", title: "Associate engineer.", text: "AI/ML research and product, end to end." },
   { big: "Tools", title: "The toolbox.", text: "Python · LangGraph · PyTorch · FastAPI · AWS" },
   { big: "Next", title: "Outside the screen.", text: "Where AI meets robotics." },
@@ -287,11 +332,11 @@ export const experience = [
 // Education: newest first. `state` is the short line under each one; `done: false` draws it as still running.
 export const education = [
   {
-    title: "BSc (Hons) Computer Science with Artificial Intelligence",
-    org: "NIBM Sri Lanka, with Coventry University (UK)",
+    title: "BSc (Hons) Computing",
+    org: "Arden University, UK",
     state: "In progress",
     done: false,
-    period: "2025 – now",
+    period: "2026 – 2027",
   },
   {
     title: "Foundation in Computer Science with Artificial Intelligence",
