@@ -6,6 +6,8 @@
 import { site, projects } from "./content.js";
 import { setupCase, findImage } from "./case.js";
 import { sketch, diagramWide } from "./covers.js";
+import { setupNav } from "./nav.js";
+import { setupCursor } from "./cursor.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -195,6 +197,8 @@ function setupStories(scene) {
 // ---------- Start ----------
 async function boot() {
   render();
+  setupNav({ page: "work" });
+  setupCursor({ word: (hit) => (hit.closest(".prism") ? "Open" : "") });
   startLenis();
   const scene = await startScene();
   // One frame loop for both: the scroll moves first, then the 3D is drawn from that same position.

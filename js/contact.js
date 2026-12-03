@@ -2,6 +2,8 @@
 // opens a ready-written message in the visitor's own email app. Nothing typed here leaves the page.
 
 import { site } from "./content.js";
+import { setupNav } from "./nav.js";
+import { setupCursor } from "./cursor.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -126,6 +128,8 @@ function setupScroll(scene) {
 // ---------- Start ----------
 async function boot() {
   render();
+  setupNav({ page: "contact" });
+  setupCursor();
   setupClock();
   setupForm();
   startLenis();

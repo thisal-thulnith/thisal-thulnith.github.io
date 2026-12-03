@@ -5,6 +5,8 @@ import { site, projects, services, pitches, experience, education, awards, skill
 import { diagramWide, sketch } from "./covers.js";
 import { createTerminal } from "./terminal.js";
 import { openCase, setupCase } from "./case.js";
+import { setupNav } from "./nav.js";
+import { setupCursor } from "./cursor.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -534,6 +536,20 @@ function setupScroll(scene) {
       navWrap.classList.toggle("has-current", here >= 0);
       lastNav = here;
     }
+    // On a phone the shape gets its own band of the screen: from under the section's label down to the top of
+    // its words, so the two never overlap and no empty gap is left between them.
+    if (scene.setBand) {
+      let top = 0, bottom = 0;
+      if (innerWidth <= 720 && sIn > 0.5 && g <= 0) {
+        top = $(".eyebrow", storyEl).getBoundingClientRect().bottom + 14;
+        bottom = $("#rtabs").getBoundingClientRect().top - 14;
+      } else if (innerWidth <= 720 && p > HERO && st.bottom > vh * 0.3) {
+        top = $(".tour-label").getBoundingClientRect().bottom + 14;
+        const cur = steps[Math.max(step, 0)] || steps[0];
+        bottom = (cur ? cur.getBoundingClientRect().top : vh * 0.7) - 14;
+      }
+      scene.setBand(top / vh, bottom / vh);
+    }
     scene.setView(c, heroAmt, photoAmt);
     scene.setAsk(ask);
     scene.setWide(wide);
@@ -570,11 +586,6 @@ function setupScroll(scene) {
       lastOn = on;
     }
 
-    // Nav hides on the way down and returns on the way up.
-    if (Math.abs(y - lastY) > 6) {
-      nav.classList.toggle("hide", y > lastY && y > 200);
-      lastY = y;
-    }
   }
 
   // The numbers under the tree jump to a project. Clicking the open board opens its case study.
@@ -653,28 +664,19 @@ function setupReveal() {
 function setupPointer() {
   if (!finePointer || reduceMotion) return;
 
-  const dot = $("#cursor"), label = $("b", dot);
-  let x = innerWidth / 2, y = innerHeight / 2, tx = x, ty = y, seen = false, lastWord = "Hold", overBoard = false;
-  window.addEventListener("pointermove", (e) => { tx = e.clientX; ty = e.clientY; if (!seen) { x = tx; y = ty; seen = true; } }, { passive: true });
-  const loop = () => {
-    x += (tx - x) * 0.3; y += (ty - y) * 0.3;
-    dot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    // Nothing is drawn until the mouse has moved once, so no dot sits in the middle of the screen.
-    dot.style.visibility = seen ? "" : "hidden";
-    const hit = seen ? document.elementFromPoint(tx, ty) : null;
-    dot.classList.toggle("grow", !!hit?.closest?.("a, button"));
-    // On the opening screen, away from the links, the cursor says what pressing does.
-    const free = !!hit && !hit.closest("a, button");
-    const brd = free ? hit.closest(".board") : null;
-    const word = free && hit.closest("#stage") && scrollY < innerHeight * 0.2 ? "Hold"
-      : brd && brd.classList.contains("on") ? (brd.classList.contains("board-next") ? "All work" : "Open") : "";
-    if (word && word !== lastWord) { label.textContent = word; lastWord = word; }
-    dot.classList.toggle("hint", !!word);
-    const over = !!hit?.closest?.(".board.on");
-    if (over !== overBoard) { overBoard = over; reelHover(over); }
-    requestAnimationFrame(loop);
-  };
-  loop();
+  let overBoard = false;
+  setupCursor({
+    // On the opening screen, away from the links, the cursor says what pressing does; over the open board too.
+    word: (hit) => {
+      const brd = hit.closest(".board");
+      return hit.closest("#stage") && scrollY < innerHeight * 0.2 ? "Hold"
+        : brd && brd.classList.contains("on") ? (brd.classList.contains("board-next") ? "All work" : "Open") : "";
+    },
+    onFrame: (hit) => {
+      const over = !!hit?.closest?.(".board.on");
+      if (over !== overBoard) { overBoard = over; reelHover(over); }
+    },
+  });
 
   // Project cards tilt in 3D toward the pointer.
   $$(".card button").forEach((card) => {
@@ -750,6 +752,7 @@ function setupLinks() {
 // ---------- Go ----------
 async function boot() {
   renderContent();
+  setupNav({ page: "home" });
   setupClock();
 
   let markReady;
@@ -772,6 +775,18 @@ async function boot() {
   Promise.all([fonts, new Promise((res) => scene.whenFirstFrame(res))]).then(markReady);
 
   const tour = setupScroll(scene);
+  // On a phone the photo sits under the opening words and fills the room down to the bottom of the screen,
+  // so there is no empty band between the buttons and the photo, whatever the phone's height.
+  const fitHero = () => {
+    if (!scene.setHeroRoom) return;
+    const cta = $(".hero-cta"), r = cta && cta.getBoundingClientRect();
+    // The picture has some space above the head and sits a little past the bottom edge, so the visible
+    // photo starts at about 1.03 - 0.88 x room down the screen. Aim its top just under the buttons.
+    if (r && r.height) scene.setHeroRoom((1.03 - (r.bottom + scrollY + 30) / innerHeight) / 0.88);
+  };
+  fitHero();
+  window.addEventListener("resize", fitHero);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(fitHero);
   setupMarquee();
   setupReveal();
   setupPointer();

@@ -314,7 +314,7 @@ function buildForms(N, A, hubs = 7) {
 }
 
 const VERT = /* glsl */ `
-  uniform float uTime, uMorph, uSize, uScan, uPush, uIntro, uAlpha, uGrow, uTurn, uPortrait, uPhoto, uRec, uLayer, uStackTop, uStackGap, uTour, uAsk, uFace, uScanY, uBurst, uHover, uSprout;
+  uniform float uTime, uMorph, uSize, uScan, uPush, uIntro, uAlpha, uGrow, uTurn, uPortrait, uPhoto, uRec, uLayer, uStackTop, uStackGap, uTour, uAsk, uFace, uScanY, uBurst, uHover, uSprout, uSpread;
   uniform vec3 uMouse, uReelAt, uTree;
   uniform vec4 uReel;
   // Kept to twelve: this is close to the most a browser allows once three.js adds its own.
@@ -467,6 +467,13 @@ const VERT = /* glsl */ `
     // Press and hold: the cloud loosens. Let go and it settles back.
     pos += uBurst * (0.25 + 0.75 * aRnd.x) * 0.9 * vec3(sin(aRnd.y * 40.0 + uTime * 1.4), cos(aRnd.z * 40.0 + uTime * 1.1), sin(aRnd.x * 40.0 + uTime * 0.9));
     pos += normalize(away + 0.0001) * smoothstep(0.85, 0.0, length(away)) * 0.3 * uPush * mix(1.0, 0.45, pv);
+    // Around the pointer the points turn to noise: they shiver in place, in a patch that spreads wider the
+    // longer and faster the mouse moves, and shrinks back when it rests.
+    float noiseR = 0.45 + 1.05 * uSpread;
+    float nearM = smoothstep(noiseR, noiseR * 0.15, length(away)) * uPush;
+    float shake = floor(uTime * 18.0);
+    pos += (vec3(fract(sin(aRnd.y * 91.7 + shake) * 4375.5), fract(sin(aRnd.z * 77.3 + shake) * 3758.5), fract(sin(aRnd.x * 63.1 + shake) * 5453.1)) - 0.5)
+      * (0.05 + 0.1 * uSpread) * nearM * (0.35 + aRnd.w);
 
     // The story path draws itself upward as the chapters go by.
     float storyW = clamp(1.0 - abs(uMorph - 4.0), 0.0, 1.0);
@@ -502,7 +509,7 @@ const VERT = /* glsl */ `
     float sz = mix(0.75 + aRnd.y * 0.9, (0.34 + 1.1 * aPort.w) * (0.9 + 0.2 * aRnd.y) * uFace, pv);
     gl_PointSize = uSize * sz * (1.0 + scan * 0.5 + sig * 1.2 + heavy3) / -mv.z;
     vAlpha = clamp(1.25 + (mv.z + 9.0) * 0.22, 0.2, 1.0) * lit * uAlpha * (0.35 + 0.65 * iv) * mix(1.0, (0.36 + 0.64 * aPort.w) * (0.82 + 0.18 * sin(uTime * 3.1 + aRnd.x * 90.0)), pv) * (1.0 - uPhoto * pv);
-    vAccent = max(max(aRnd.w * (1.0 - pv), scan * 0.7), sig * 0.9);
+    vAccent = max(max(max(aRnd.w * (1.0 - pv), scan * 0.7), sig * 0.9), nearM * step(0.86, aRnd.x) * 0.8);
   }
 `;
 const FRAG = /* glsl */ `
@@ -525,7 +532,7 @@ const PHOTO_VERT = /* glsl */ `
 `;
 const PHOTO_FRAG = /* glsl */ `
   uniform sampler2D uMap;
-  uniform float uTime, uAmt, uGlitch, uPush, uAspect;
+  uniform float uTime, uAmt, uGlitch, uPush, uAspect, uSpread;
   uniform vec2 uMouse, uVel;
   varying vec2 vUv;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -538,6 +545,15 @@ const PHOTO_FRAG = /* glsl */ `
     float near = smoothstep(0.28, 0.0, d) * uPush;
     uv -= uVel * near * 0.05;
     uv += (fromM / (d + 0.0001)) * vec2(1.0 / uAspect, 1.0) * sin(d * 42.0 - uTime * 6.0) * 0.0035 * smoothstep(0.42, 0.02, d) * uPush;
+    // A patch of noise around the pointer: the picture breaks into small flickering blocks there. The patch
+    // spreads wider while the mouse moves and shrinks back when it rests; its edge is ragged, not a clean circle.
+    float tick20 = floor(uTime * 20.0);
+    vec2 blk = floor(vUv * vec2(150.0 * uAspect, 150.0));
+    float rough = hash(floor(vUv * vec2(40.0 * uAspect, 40.0)) + floor(uTime * 10.0));
+    float noiseR = (0.06 + 0.22 * uSpread) * (0.8 + 0.4 * rough);
+    float zone = (1.0 - smoothstep(noiseR * 0.55, noiseR, d)) * uPush;
+    float bn = hash(blk + tick20);
+    uv += (vec2(hash(blk + 3.1 + tick20), bn) - 0.5) * 0.024 * zone;
     // The slow glitch: every so often the picture is cut into bands that slide sideways and ease back,
     // and its colours part a little while they do.
     float g = clamp(uGlitch + near * 0.25, 0.0, 1.0);
@@ -553,6 +569,8 @@ const PHOTO_FRAG = /* glsl */ `
     col += (hash(vUv * 900.0 + fract(uTime) * 40.0) - 0.5) * (0.13 + 0.1 * near);
     col *= 0.96 + 0.04 * sin(vUv.y * 640.0);
     col += 0.05 * near;
+    col += (bn - 0.5) * 0.5 * zone;
+    col = mix(col, vec3(dot(col, vec3(0.333))), 0.35 * zone);
     // As it leaves, the picture breaks up in small squares, a few at a time, so it reads as turning into the points.
     float cell = 0.6 * hash(floor(vUv * vec2(86.0 * uAspect, 86.0))) + 0.4 * hash(floor(vUv * vec2(9.0 * uAspect, 22.0)) + 5.0);
     float keep = smoothstep((1.0 - uAmt) * 1.2 - 0.14, (1.0 - uAmt) * 1.2 - 0.02, cell);
@@ -587,7 +605,7 @@ export function createScene({ canvas, hubs = 7 }) {
   geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 20);
   const uniforms = {
     uTime: { value: 0 }, uMorph: { value: 0 }, uSize: { value: 20 }, uScan: { value: -1 }, uPush: { value: 0 },
-    uIntro: { value: 0 }, uAlpha: { value: 1 }, uGrow: { value: 0 }, uTurn: { value: 0 }, uRec: { value: 0 }, uLayer: { value: 0 }, uStackTop: { value: 1.5 }, uStackGap: { value: 0.5 }, uTour: { value: 0 }, uAsk: { value: 0 }, uFace: { value: 1 }, uScanY: { value: 99 }, uBurst: { value: 0 }, uPortrait: { value: 0 }, uPhoto: { value: 0 }, uHover: { value: 0 }, uSprout: { value: 1 },
+    uIntro: { value: 0 }, uAlpha: { value: 1 }, uGrow: { value: 0 }, uTurn: { value: 0 }, uRec: { value: 0 }, uLayer: { value: 0 }, uStackTop: { value: 1.5 }, uStackGap: { value: 0.5 }, uTour: { value: 0 }, uAsk: { value: 0 }, uFace: { value: 1 }, uScanY: { value: 99 }, uBurst: { value: 0 }, uPortrait: { value: 0 }, uPhoto: { value: 0 }, uHover: { value: 0 }, uSprout: { value: 1 }, uSpread: { value: 0 },
     uReel: { value: new THREE.Vector4(3.2, 1.7, 4, 2.6) }, uReelAt: { value: new THREE.Vector3() }, uTree: { value: new THREE.Vector3(0.9, 0.9, 1) },
     uMouse: { value: new THREE.Vector3(99, 99, 0) },
     uColor: { value: new THREE.Color(0xeeece6) }, uAccent: { value: new THREE.Color(0xff5a24) },
@@ -601,7 +619,7 @@ export function createScene({ canvas, hubs = 7 }) {
   // The photo sits inside the cloud, so it follows every move the points make.
   const photoU = {
     uMap: { value: null }, uDepth: { value: null }, uTime: uniforms.uTime, uAmt: { value: 0 }, uGlitch: { value: 0 },
-    uPush: { value: 0 }, uAspect: { value: 1 }, uMouse: { value: new THREE.Vector2(9, 9) }, uVel: { value: new THREE.Vector2() },
+    uPush: { value: 0 }, uAspect: { value: 1 }, uSpread: { value: 0 }, uMouse: { value: new THREE.Vector2(9, 9) }, uVel: { value: new THREE.Vector2() },
   };
   const photo = new THREE.Mesh(
     new THREE.PlaneGeometry(1, 1, 1, 1),
@@ -797,6 +815,10 @@ export function createScene({ canvas, hubs = 7 }) {
 
   // ---------- Layout ----------
   let worldW = 8, worldH = 5, narrow = false;
+  // On a phone: how much of the screen's height is free below the opening words, for the photo (set by the page).
+  let heroRoom = 0.5;
+  // On a phone: the band of the screen (fractions from the top) the page leaves free for the shape.
+  const band = { top: 0, bottom: 0 };
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
@@ -865,14 +887,15 @@ export function createScene({ canvas, hubs = 7 }) {
     const sideX = narrow ? 0 : worldW * lerp(0.21, 0.235, h) * view.side;
     // How much the cloud is the work tree right now. The tree is placed by the page, from the middle of the screen.
     const reelW = clamp(1 - Math.abs(morph - 3), 0, 1);
-    const sideY = narrow ? worldH * lerp(0.19, -0.1, h) * (1 - reelW) : 0;
+    const banded = narrow && band.bottom - band.top > 0.12;
+    const sideY = narrow ? (banded ? worldH * lerp(0.5 - (band.top + band.bottom) / 2, -0.1, h) : worldH * lerp(0.19, -0.1, h)) * (1 - reelW) : 0;
     // With a photo, the top of the page is the portrait: large, standing on the bottom edge, to the right of the text.
     // The two phrases are set wide across the middle of their window.
     // The portrait comes back at the end of the page, smaller, to the right of the contact words.
     const fw = portraitReady ? view.face : 0;
     const pw = portraitReady ? Math.max(h, fw) : 0;
-    const normalS = fit * lerp(1, narrow ? 0.8 : 1.12, h) * view.scale;
-    const heroS = narrow ? Math.min((worldW * 1.02) / portW, (worldH * 0.5) / 5.3) : Math.min((worldH * 0.94) / 5.3, (worldW * 0.66) / portW);
+    const normalS = (banded ? Math.min(fit, ((band.bottom - band.top) * worldH) / 5) : fit) * lerp(1, narrow ? 0.8 : 1.12, h) * view.scale;
+    const heroS = narrow ? Math.min((worldW * 1.1) / portW, (worldH * heroRoom) / 5.3) : Math.min((worldH * 0.94) / 5.3, (worldW * 0.66) / portW);
     const wideS = Math.min((worldW * (narrow ? 0.96 : 0.8)) / 5.4, (worldH * 0.5) / 1.4);
     // On a phone the page passes `floor`, the height of the footer in pixels: the portrait stands centred on its top edge.
     const stood = view.floor > 0, floorW = (view.floor / Math.max(canvas.clientHeight, 1)) * worldH;
@@ -933,6 +956,10 @@ export function createScene({ canvas, hubs = 7 }) {
     photoU.uAmt.value = photoAmt;
     photoU.uGlitch.value = Math.max(burst, Math.min(pointer.v * 0.3, 0.5), Math.sin(Math.PI * photoAmt) * 0.9);
     photoU.uPush.value = uniforms.uPush.value;
+    // How far the noise around the pointer has spread: wider while the mouse moves, back to a small patch at rest.
+    const spreadTo = uniforms.uPush.value > 0.05 ? Math.min(1, 0.25 + pointer.v * 0.75) : 0;
+    uniforms.uSpread.value = damp(uniforms.uSpread.value, spreadTo, spreadTo > uniforms.uSpread.value ? 3 : 1.2, slow);
+    photoU.uSpread.value = uniforms.uSpread.value;
     // Where the pointer is on the picture, and how fast it is crossing it (smoothed).
     const mu = (local.x - photoBox.x0) / photoBox.w, mw = (local.y + 2.65) / 5.3, step = Math.max(dt, 0.004);
     photoVel.x = damp(photoVel.x, clamp((mu - photoU.uMouse.value.x) / step, -3, 3), 8, slow);
@@ -969,6 +996,9 @@ export function createScene({ canvas, hubs = 7 }) {
     setBeforeFrame(fn) { beforeFrame = fn; },
     // Whether the photo has been read and turned into points.
     hasPortrait() { return portraitReady; },
+    // On a phone, the share of the screen's height left for the photo under the opening words.
+    setBand(top, bottom) { band.top = top; band.bottom = bottom; },
+    setHeroRoom(f) { heroRoom = Math.max(0.34, Math.min(0.64, f)); },
     // Draw the two phrases the points spell after the tour.
     setWords,
     // 0 the globe, 1 the first phrase, 2 the second; in between the points are on their way.

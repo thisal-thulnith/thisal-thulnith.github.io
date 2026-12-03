@@ -1627,3 +1627,125 @@ ol.hero-pillars { display: grid; grid-template-columns: repeat(3, 1fr); margin: 
   .ps-beat { opacity: 1; transition: none; }
   .wp-index li { opacity: 1; transform: none; transition: none; }
 }
+
+/* ===== v48: the menu bar, the phone menu, a two-part cursor, and phone fixes ===== */
+/* The bar: clear over the opening screen, a dark backing once the page has moved. */
+.nav { border-bottom: 1px solid transparent; transition: transform .5s var(--ease), background-color .35s, border-color .35s; }
+.nav.solid, .nav.menu-open { mix-blend-mode: normal; color: var(--ink); background: rgba(8, 8, 10, .76); -webkit-backdrop-filter: blur(14px) saturate(130%); backdrop-filter: blur(14px) saturate(130%); border-bottom-color: rgba(236, 234, 228, .08); }
+.nav.menu-open { background: #08080A; transform: none; }
+.nav.solid .nav-link span::after, .nav.menu-open .nav-link span::after { color: var(--accent); }
+.brand { display: inline-flex; align-items: center; gap: 10px; }
+.brand-mark { flex: none; width: 9px; height: 9px; border-radius: 1px; background: var(--accent); transition: transform .6s var(--ease); }
+.brand:hover .brand-mark { transform: rotate(45deg); }
+.nav-links { gap: clamp(18px, 2.2vw, 30px); }
+.nav-links:has([aria-current]) .nav-link:not([aria-current]) { opacity: .6; }
+.nav-links .nav-link:hover { opacity: 1; }
+.nav-link[aria-current] { box-shadow: inset 0 -1px 0 var(--accent); }
+.nav-cta { margin-left: 4px; }
+/* The phone's menu button: a word and two lines that cross when the list is open. */
+.nav-menu { all: unset; box-sizing: border-box; display: none; align-items: center; gap: 12px; height: 44px; padding: 0 2px; cursor: pointer; font-size: 15px; color: inherit; }
+.nav-menu i { position: relative; width: 20px; height: 8px; }
+.nav-menu i::before, .nav-menu i::after { content: ""; position: absolute; left: 0; right: 0; height: 1.5px; background: currentColor; transition: transform .45s var(--ease), top .45s var(--ease); }
+.nav-menu i::before { top: 0; }
+.nav-menu i::after { top: 6.5px; }
+.nav-menu[aria-expanded="true"] i::before { top: 3.25px; transform: rotate(45deg); }
+.nav-menu[aria-expanded="true"] i::after { top: 3.25px; transform: rotate(-45deg); }
+.nav-menu:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+/* The full-screen list. */
+.menu { position: fixed; inset: 0; z-index: 49; display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto; padding: calc(var(--nav-h) + 22px) var(--gutter) calc(26px + env(safe-area-inset-bottom)); background: #08080A; color: var(--ink); opacity: 0; transition: opacity .4s var(--ease); }
+.menu.open { opacity: 1; }
+.menu-links { list-style: none; margin: 0; padding: 0; }
+.menu-links li, .menu-foot { opacity: 0; transform: translateY(18px); transition: opacity .5s var(--ease), transform .7s var(--ease); transition-delay: calc(var(--i) * 45ms + 60ms); }
+.menu.open .menu-links li, .menu.open .menu-foot { opacity: 1; transform: none; }
+.menu-links li { border-bottom: 1px solid var(--line); }
+.menu-links a { display: flex; align-items: baseline; gap: 14px; padding: 13px 0; text-decoration: none; font-size: clamp(36px, 11vw, 56px); font-weight: 500; line-height: 1.05; letter-spacing: -.045em; color: var(--ink); }
+.menu-links a span { min-width: 24px; font-size: 12px; font-weight: 400; letter-spacing: .08em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.menu-links a[aria-current] { color: var(--accent); }
+.menu-foot { display: grid; gap: 18px; margin-top: 30px; }
+.menu-foot .btn { justify-content: center; }
+.menu-mail { font-size: 17px; color: var(--ink); text-decoration: none; }
+.menu-social { display: flex; gap: 22px; margin: 0; font-size: 15px; }
+.menu-social a { color: var(--muted); text-decoration: none; }
+html.menu-lock, html.menu-lock body { overflow: hidden; }
+.menu[hidden] { display: none; }
+@media (min-width: 721px) { .menu { display: none; } }
+@media (max-width: 720px) {
+  .nav-links { display: none; }
+  .nav-menu { display: inline-flex; }
+}
+
+/* The cursor: a small dot that follows exactly, and a ring that trails it and opens over anything you can press. */
+html.has-cursor, html.has-cursor * { cursor: none !important; }
+html.has-cursor input, html.has-cursor textarea, html.has-cursor select, html.has-cursor [contenteditable] { cursor: text !important; }
+.cursor i { left: -3px; top: -3px; width: 6px; height: 6px; background: #fff; }
+.cursor.grow i { transform: scale(0); }
+.cursor-ring { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; will-change: transform; }
+.cursor-ring i { position: absolute; left: -19px; top: -19px; width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .6); mix-blend-mode: difference; transition: transform .5s var(--ease), opacity .3s, background-color .3s, border-color .3s; }
+.cursor-ring.grow i { transform: scale(1.75); background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .9); }
+.cursor-ring.down i { transform: scale(.72); }
+.cursor-ring.grow.down i { transform: scale(1.45); }
+.cursor-ring.off i, .cursor.off i, .cursor.off b { opacity: 0; }
+@media (max-width: 720px), (pointer: coarse) { .cursor-ring { display: none; } }
+
+/* Phone fixes */
+@media (max-width: 720px) {
+  /* Project tree: the names beside the branches ran off the screen; the numbers under the tree already name each stop. */
+  .twig { display: none; }
+  /* "How it works" sits at the top of its frame instead of leaving a gap above it. */
+  .reel.is-stacked .shot-flow { margin-top: 10px; }
+  .reel.is-stacked .shot-big { margin-top: 10px; }
+}
+
+/* ===== v49: phones, second pass ===== */
+@media (max-width: 720px) {
+  /* The dark windows stay put at the screen's edges: no narrowing as they scroll, so no light strips show
+     around them and no text runs past their edges. */
+  .stage-pin::after, .pin-inner::after, .contact::after { inset: 4px; border-radius: 14px; }
+
+  /* The opening screen: one left edge for everything, even steps between the lines. */
+  .hero-main { padding-top: 6px; gap: 0; }
+  .hero-copy > .eyebrow { margin: 0 0 2px; font-size: 11px; letter-spacing: .16em; }
+  .hero-title { margin: 6px 0 14px -.045em; font-size: clamp(52px, 17vw, 84px); line-height: .98; }
+  .hero-title .line + .line { margin-top: -.1em; }
+  .hero-hook { max-width: 21em; font-size: 16.5px; line-height: 1.42; }
+  /* The two numbers side by side, each label straight under its number, both starting on the same line. */
+  .hero-proof { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .hero-proof li { max-width: none; align-content: start; gap: 5px; }
+  .hero-proof strong { font-size: 28px; line-height: 1; }
+  .hero-proof span { font-size: 12.5px; line-height: 1.35; }
+  .hero-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+  .hero-cta .btn-lg, .hero-cta .btn-ghost { display: inline-flex; width: 100%; height: 50px; padding: 0 12px; justify-content: center; font-size: 15px; }
+  .hero-fields { display: none; }
+
+  /* The phone menu: calmer type, one line for each place, and where you are marked with a dot. */
+  .menu { padding-top: calc(var(--nav-h) + 12px); }
+  .menu-links a { justify-content: space-between; gap: 12px; padding: 18px 2px; font-size: 30px; letter-spacing: -.035em; }
+  .menu-links a span { order: 2; min-width: 0; font-size: 12px; }
+  .menu-links a[aria-current] { color: var(--ink); }
+  .menu-links a[aria-current]::before { content: ""; order: 0; width: 7px; height: 7px; margin-right: -4px; border-radius: 1px; background: var(--accent); align-self: center; }
+  .menu-links a::after { content: "↗"; order: 3; font-size: 18px; color: var(--muted); }
+  .menu-links a span { margin-left: auto; }
+  .menu-foot { gap: 14px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .menu-mail { font-size: 16px; }
+}
+.menu-status { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 14px; color: var(--ink-2); }
+
+/* ===== v50: phones, third pass ===== */
+@media (max-width: 720px) {
+  /* What I do: the headline always fits the screen, broken into even lines. */
+  .step h3 { font-size: clamp(32px, 9.6vw, 40px); margin: 8px 0 10px; text-wrap: balance; overflow-wrap: break-word; }
+  .step-text { font-size: 15.5px; line-height: 1.45; max-width: 26em; }
+  /* Project boards: slightly larger small print, so it can be read without zooming. */
+  .reel.is-stacked .shot-no { font-size: 11px; }
+  .reel.is-stacked .shot-flow li { font-size: 13px; line-height: 1.3; }
+  .reel.is-stacked .shot-big span { font-size: 12.5px; line-height: 1.35; }
+  /* The terminal needs a keyboard, so a phone does not offer it. */
+  #open-terminal { display: none; }
+}
+@media (max-width: 720px) {
+  /* Work page: the label line over a project wraps as whole phrases, never mid-way. */
+  .ps-kicker { flex-wrap: wrap; row-gap: 6px; column-gap: 10px; font-size: 11px; }
+  .ps-kicker i { white-space: nowrap; margin-left: 0; padding-left: 10px; }
+  .ps-steps { gap: 10px; margin-top: 14px; }
+  .ps-steps li { gap: 12px; font-size: 19px; }
+}
