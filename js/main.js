@@ -333,7 +333,9 @@ function setupScroll(scene) {
   }
   // turn: which project's branch the view is on (halves are in between). show: 0..1, how visible the boards are.
   // top/bottom: where the Work section is on the screen. grow: 0..1, how much of the tree has grown in.
-  function drawReel(turn, show, top, bottom, grow) {
+  // climb: the scroll itself, counted in projects. The view rests on each project, but the tree keeps growing
+  // with every bit of scroll: the trunk climbs and the next branch starts to sprout while a project is read.
+  function drawReel(turn, show, top, bottom, grow, climb = turn) {
     // The window slides up the screen as it arrives and leaves; the tree rides with it.
     const innerTop = top > 0 ? top : Math.min(0, bottom - tree.innerH);
     const shift = innerTop + tree.innerH / 2 - scene.metrics().height / 2;
@@ -343,7 +345,9 @@ function setupScroll(scene) {
     const cx = (sideOf(i) + (sideOf(Math.min(i + 1, last)) - sideOf(i)) * f) * tree.a;
     const cy = turn * tree.s;
     const back = reduceMotion ? 0 : Math.sin(f * Math.PI) * Math.min(tree.persp * 0.2, 320);
-    scene.setReel({ w: tree.w, h: tree.h, d: tree.d, s: tree.s, drop: tree.drop, t: tree.t, x: cx, cy, y: shift, z: -back, grow });
+    // How high the tree has grown, counted in branches. The 3D uses the same number, so points and boards agree.
+    const grownTo = Math.max(turn, Math.min(climb, boards.length - 1)) - (1 - grow) * 1.2;
+    scene.setReel({ w: tree.w, h: tree.h, d: tree.d, s: tree.s, drop: tree.drop, t: tree.t, x: cx, cy, y: shift, z: -back, grow: grownTo });
     if (show <= 0.002) {
       if (reelShown) { reel.style.visibility = "hidden"; reelShown = false; }
       return;
@@ -354,7 +358,6 @@ function setupScroll(scene) {
     drum.style.transform = `translate3d(${(-cx).toFixed(1)}px, ${cy.toFixed(1)}px, ${(-back).toFixed(1)}px)`;
     // A board opens from the tip of its branch once the branch has arrived, and closes as the scroll moves on.
     // These are the same numbers the 3D uses, so the frame of points opens with it.
-    const grownTo = turn - (1 - grow) * 1.2;
     boards.forEach((b, k) => {
       const open = smooth(clamp((grownTo - k + 0.4) / 0.4, 0, 1)) * (1 - smooth(clamp((turn - k) / 0.45, 0, 1)));
       const s = sideOf(k);
@@ -453,7 +456,7 @@ function setupScroll(scene) {
     // Work: the second phrase comes apart and its points grow into a tree: a trunk, and a branch for every project.
     const w = pinned(work);
     const wIn = clamp((vh * 0.85 - w.top) / (vh * 0.7), 0, 1);
-    let turn = 0;
+    let turn = 0, climb = 0;
     if (wIn > 0) {
       c = 2 + smooth(wIn);
       dim = Math.max(dim, 0.28 + 0.72 * smooth(wIn));
@@ -461,9 +464,12 @@ function setupScroll(scene) {
       scale += (1 - scale) * smooth(wIn);
       wide *= 1 - smooth(wIn);
       $("#wbar").style.transform = `scaleX(${w.p})`;
-      // Each project rests for the first part of its stretch, then the view climbs to the next branch.
+      // Each project rests for a short part of its stretch, then the view climbs to the next branch, easing
+      // gently in and out. Meanwhile the tree grows with the scroll itself (climb).
       const u = w.p * workStops, i = Math.min(Math.floor(u), shown.length), f = u - i;
-      turn = i + (i < shown.length ? smooth(clamp((f - 0.36) / 0.64, 0, 1)) : 0);
+      const e = clamp((f - 0.22) / 0.78, 0, 1);
+      turn = i + (i < shown.length ? e * e * e * (e * (e * 6 - 15) + 10) : 0);
+      climb = u;
       scene.setTurn(turn);
     }
 
@@ -471,7 +477,7 @@ function setupScroll(scene) {
     const rv = pinned(storyEl);
     const sIn = clamp((vh * 0.85 - rv.top) / (vh * 0.7), 0, 1);
     // The boards show once the points have formed their frames, and go before the points move on.
-    drawReel(turn, smooth(clamp((wIn - 0.5) / 0.5, 0, 1)) * (1 - smooth(clamp(sIn / 0.4, 0, 1))), w.top, w.bottom, smooth(clamp((wIn - 0.35) / 0.65, 0, 1)));
+    drawReel(turn, smooth(clamp((wIn - 0.5) / 0.5, 0, 1)) * (1 - smooth(clamp(sIn / 0.4, 0, 1))), w.top, w.bottom, smooth(clamp((wIn - 0.35) / 0.65, 0, 1)), climb);
     if (sIn > 0) {
       c = 3 + smooth(sIn);
       dim = 1;

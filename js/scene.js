@@ -375,8 +375,9 @@ const VERT = /* glsl */ `
     // cloud's own units, so the frames land on the boards made of text; uReelAt is where the view is.
     float kind = floor(aP3.z / 8.0 + 0.0001), kk = floor(aP3.z - kind * 8.0 + 0.0001), dep = fract(aP3.z);
     float sideK = mod(kk, 2.0) < 0.5 ? 1.0 : -1.0;
-    // How high the tree has grown, counted in branches. It grows in as the section arrives (uSprout).
-    float grownTo = uTurn - (1.0 - uSprout) * 1.2;
+    // How high the tree has grown, counted in branches (uSprout, worked out by the page from the scroll, so
+    // the boards made of text use the same number). It grows with the scroll, a little ahead of the view.
+    float grownTo = uSprout;
     // Branch kk: how far out it has grown. Its frame: how far it has opened. It opens once the branch has
     // arrived and closes again as the scroll moves on.
     float outK = clamp((grownTo - kk + 0.9) / 0.5, 0.0, 1.0);
@@ -839,8 +840,8 @@ export function createScene({ canvas, hubs = 7 }) {
   // the trunk (d), the climb from one branch to the next (s), how far below its tip a branch starts (drop),
   // how far back the trunk stands (t), where the view is (x across, cy up), how far the section's centre is
   // below the centre of the screen (y), how far back the view has stepped (z), and how much of the tree has
-  // grown in as the section arrives (grow, 0..1).
-  const reel = { w: 900, h: 500, d: 700, s: 420, drop: 140, t: 140, x: 0, cy: 0, y: 0, z: 0, hover: 0, grow: 1 };
+  // grown, counted in branches (grow; the page works it out from the scroll).
+  const reel = { w: 900, h: 500, d: 700, s: 420, drop: 140, t: 140, x: 0, cy: 0, y: 0, z: 0, hover: 0, grow: -1.2 };
   let onPose = null;
   const photoVel = { x: 0, y: 0 };
   function frame(now) {
