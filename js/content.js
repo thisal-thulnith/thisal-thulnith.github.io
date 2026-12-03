@@ -79,7 +79,7 @@ export const site = {
   think: { label: "How I think", lead: "I'm most interested in the space between", from: "what if?", to: "it works." },
 
   availability: "Open to relocation worldwide. Remote-friendly. Available now.",
-  email: "thisalthulnith2024@gmail.com",
+  email: "hello@thisalthulnith.com",
   links: {
     github: "https://github.com/thisal-thulnith",
     linkedin: "https://www.linkedin.com/in/thisal-thulnith",
