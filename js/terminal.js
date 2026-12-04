@@ -41,7 +41,7 @@ export function createTerminal({ els, openCase, onClose }) {
       );
     },
     whoami() {
-      print(`${esc(site.name)} — ${esc(site.role)}, ${esc(site.location)}.\n${esc(site.tagline.replace(/\*/g, ""))} ${esc(site.intro)}`);
+      print(`${esc(site.name)} — ${esc(site.role)}, ${esc(site.location)}.\n${esc(site.about.short)}`);
     },
     projects() {
       print(

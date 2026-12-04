@@ -63,15 +63,15 @@ export function diagramWide(p) {
 
 // The first frame of a project's storyboard: a small line drawing of the idea.
 // One drawing per project id; a project without one simply shows its sentence.
-const ringOf7 = Array.from({ length: 7 }, (_, k) => {
-  const a = (k / 7) * Math.PI * 2 - Math.PI / 2;
-  return [(100 + Math.cos(a) * 62).toFixed(1), (55 + Math.sin(a) * 38).toFixed(1)];
+const ringOfTools = Array.from({ length: 12 }, (_, k) => {
+  const a = (k / 12) * Math.PI * 2 - Math.PI / 2;
+  return [(100 + Math.cos(a) * 66).toFixed(1), (55 + Math.sin(a) * 40).toFixed(1)];
 });
 const SKETCH = {
-  // One supervisor and its seven analysts.
-  stocknetwork: `${ringOf7.map(([x, y]) => `<line x1="100" y1="55" x2="${x}" y2="${y}" stroke-opacity=".3"/>`).join("")}
-    ${ringOf7.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5"/>`).join("")}
-    <circle cx="100" cy="55" r="9" stroke="${ACCENT}"/><circle cx="100" cy="55" r="2.6" fill="${ACCENT}" stroke="none"/>`,
+  // One agent in the middle, reaching out to its tools; the one it is using now is lit.
+  stocknetwork: `${ringOfTools.map(([x, y], k) => `<line x1="100" y1="55" x2="${x}" y2="${y}"${k === 2 ? ` stroke="${ACCENT}"` : ' stroke-opacity=".25"'}/>`).join("")}
+    ${ringOfTools.map(([x, y], k) => `<rect x="${(x - 4).toFixed(1)}" y="${(y - 4).toFixed(1)}" width="8" height="8" rx="2" fill="#08080A"${k === 2 ? ` stroke="${ACCENT}"` : ""}/>`).join("")}
+    <circle cx="100" cy="55" r="11" fill="#08080A" stroke="${ACCENT}"/><circle cx="100" cy="55" r="3" fill="${ACCENT}" stroke="none"/>`,
   // A customer's message, and the agent's answer.
   zorum: `<rect x="20" y="12" width="98" height="36" rx="8"/><path d="M34 48l-9 11 17-11"/>
     <line x1="34" y1="25" x2="96" y2="25" stroke-opacity=".45"/><line x1="34" y1="36" x2="74" y2="36" stroke-opacity=".45"/>
@@ -87,12 +87,15 @@ const SKETCH = {
     ${[0, 1, 2, 3].map((cx) => [0, 1, 2].map((cy) => (cx === 2 && cy === 1
       ? `<rect x="${60 + cx * 21}" y="${45 + cy * 16}" width="15" height="10" rx="2" fill="${ACCENT}" stroke="${ACCENT}"/>`
       : `<rect x="${60 + cx * 21}" y="${45 + cy * 16}" width="15" height="10" rx="2" stroke-opacity=".4"/>`)).join("")).join("")}`,
-  // The same agent in a browser and on a phone.
-  sales: `<rect x="16" y="18" width="108" height="74" rx="6"/><line x1="16" y1="33" x2="124" y2="33"/>
-    <circle cx="26" cy="25.5" r="1.7"/><circle cx="33" cy="25.5" r="1.7"/>
-    <rect x="142" y="22" width="42" height="76" rx="8"/><line x1="156" y1="90" x2="170" y2="90"/>
-    <g stroke="${ACCENT}"><rect x="62" y="58" width="50" height="20" rx="6"/><rect x="149" y="50" width="28" height="15" rx="5"/></g>
-    <line x1="28" y1="48" x2="70" y2="48" stroke-opacity=".4"/><line x1="149" y1="38" x2="168" y2="38" stroke-opacity=".4"/>`,
+  // A sales chat, and the order it waits on until a person approves it.
+  sales: `<rect x="14" y="14" width="96" height="82" rx="6"/><line x1="14" y1="29" x2="110" y2="29"/>
+    <circle cx="24" cy="21.5" r="1.7"/><circle cx="31" cy="21.5" r="1.7"/>
+    <rect x="24" y="38" width="54" height="15" rx="5" stroke-opacity=".45"/><rect x="46" y="62" width="54" height="22" rx="5" stroke="${ACCENT}"/>
+    <line x1="54" y1="73" x2="88" y2="73" stroke="${ACCENT}" stroke-opacity=".6"/>
+    <path d="M117 55h14m-6-6 6 6-6 6" stroke="${ACCENT}"/>
+    <rect x="140" y="24" width="46" height="62" rx="5"/>
+    <line x1="149" y1="37" x2="177" y2="37" stroke-opacity=".45"/><line x1="149" y1="47" x2="170" y2="47" stroke-opacity=".45"/>
+    <g stroke="${ACCENT}"><rect x="149" y="60" width="28" height="15" rx="4"/><path d="M157 67.5l4 4 7-8"/></g>`,
   // Daily candles, with the day the model picked in orange.
   confluence: `${[[34, 52, 70, 58, 66], [52, 40, 62, 46, 56], [70, 46, 72, 50, 64], [88, 30, 58, 36, 50], [106, 24, 50, 28, 44], [124, 34, 60, 40, 54], [142, 18, 44, 22, 36], [160, 10, 36, 14, 28]]
     .map(([x, hi, lo, top, bottom], k) => `<line x1="${x}" y1="${hi}" x2="${x}" y2="${lo}"${k === 6 ? ` stroke="${ACCENT}"` : ' stroke-opacity=".6"'}/>
@@ -105,13 +108,16 @@ const SKETCH = {
     <line x1="64" y1="34" x2="136" y2="34" stroke-opacity=".35"/>
     <circle cx="100" cy="98" r="5" stroke="${ACCENT}" fill="${ACCENT}"/>
     <path d="M118 96l6 6 12-13" stroke="${ACCENT}"/>`,
-  // A pile of documents becomes one answer.
-  construction: `<rect x="22" y="28" width="58" height="70" rx="3" stroke-opacity=".3"/><rect x="31" y="20" width="58" height="70" rx="3" stroke-opacity=".55"/>
-    <rect x="40" y="12" width="58" height="70" rx="3" fill="#08080A"/>
-    <line x1="50" y1="28" x2="88" y2="28" stroke-opacity=".45"/><line x1="50" y1="40" x2="88" y2="40" stroke-opacity=".45"/><line x1="50" y1="52" x2="76" y2="52" stroke-opacity=".45"/>
-    <path d="M108 55h14m-6-6 6 6-6 6" stroke="${ACCENT}"/>
-    <g stroke="${ACCENT}"><rect x="132" y="36" width="52" height="38" rx="8"/><path d="M144 74l-7 10 15-10"/></g>
-    <line x1="143" y1="50" x2="173" y2="50" stroke-opacity=".5"/><line x1="143" y1="61" x2="162" y2="61" stroke-opacity=".5"/>`,
+  // A pile of project documents becomes a sprint plan.
+  construction: `<rect x="18" y="28" width="58" height="70" rx="3" stroke-opacity=".3"/><rect x="27" y="20" width="58" height="70" rx="3" stroke-opacity=".55"/>
+    <rect x="36" y="12" width="58" height="70" rx="3" fill="#08080A"/>
+    <line x1="46" y1="28" x2="84" y2="28" stroke-opacity=".45"/><line x1="46" y1="40" x2="84" y2="40" stroke-opacity=".45"/><line x1="46" y1="52" x2="72" y2="52" stroke-opacity=".45"/>
+    <path d="M104 55h14m-6-6 6 6-6 6" stroke="${ACCENT}"/>
+    <rect x="128" y="22" width="58" height="66" rx="5"/>
+    <line x1="128" y1="36" x2="186" y2="36" stroke-opacity=".45"/>
+    <line x1="136" y1="48" x2="160" y2="48" stroke="${ACCENT}" stroke-width="4"/>
+    <line x1="150" y1="60" x2="176" y2="60" stroke-width="4" stroke-opacity=".55"/>
+    <line x1="164" y1="72" x2="178" y2="72" stroke-width="4" stroke-opacity=".35"/>`,
 };
 export function sketch(p) {
   const d = SKETCH[p.id];
