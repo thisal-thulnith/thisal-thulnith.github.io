@@ -258,7 +258,6 @@ export const projects = [
         { problem: "A daily candle can touch both the stop and the target, with no way to tell which came first.", solution: "Those days are counted as a stop, so the results are never flattered." },
       ],
     },
-    link: { label: "GitHub", url: "https://github.com/thisal-thulnith/trading_platform" },
   },
   {
     id: "symular",
@@ -423,7 +422,6 @@ export const projects = [
     ],
     flow: ["Customer message", "GPT-4o agent", "Read-only tools", "A person approves", "Order placed"],
     stack: ["Python", "LangGraph", "LangChain", "GPT-4o", "Streamlit", "Flask", "SQLite"],
-    link: { label: "GitHub", url: "https://github.com/thisal-thulnith/aiagentsales" },
   },
   {
     id: "construction",
