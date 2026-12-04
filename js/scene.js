@@ -587,7 +587,7 @@ export function createScene({ canvas, hubs = 7 }) {
   camera.position.set(0, 0, CAM_Z);
 
   const small = (canvas.clientWidth || innerWidth) < 700;
-  const N = small ? 56000 : 120000;
+  const N = small ? 44000 : 120000;
   const A = Math.floor(N * 0.04);
   const forms = buildForms(N, A, hubs);
 
@@ -822,7 +822,8 @@ export function createScene({ canvas, hubs = 7 }) {
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // A phone screen is small and its graphics chip is too: 1.5x is as sharp to the eye and far less work.
+    const dpr = Math.min(window.devicePixelRatio || 1, w < 700 ? 1.5 : 2);
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
@@ -866,7 +867,7 @@ export function createScene({ canvas, hubs = 7 }) {
   // ---------- What the page drives ----------
   // c: which form, 0..5 (halves are in-between). hero: 1 at the very top of the page, 0 once the tour starts.
   const view = { c: 0, hero: 1, photo: 1, sway: 0, dim: 1, side: 1, scale: 1, rec: 0, layer: 0, ask: 0, wide: 0, tour: 0, face: 0, floor: 0 };
-  let time = 0, morph = 0, intro = 0, started = false, spin = 0;
+  let time = 0, morph = 0, intro = 0, started = false, spin = 0, hidden = false;
   const clock = new THREE.Clock();
   let frames = 0, onFirstFrame = null;
 
@@ -986,7 +987,8 @@ export function createScene({ canvas, hubs = 7 }) {
     uniforms.uPhoto.value = photoAmt * 0.72;
     uniforms.uPortrait.value = damp(uniforms.uPortrait.value, pw, 4.5, slow);
     uniforms.uScan.value = ((time * 14) % 135) - 12;
-    renderer.render(scene, camera);
+    // While no dark window is on screen the points cannot be seen, so the frame is not drawn at all.
+    if (!hidden || frames < 2) renderer.render(scene, camera);
     frames++;
     if (frames === 2 && onFirstFrame) onFirstFrame();
   }
@@ -1036,6 +1038,8 @@ export function createScene({ canvas, hubs = 7 }) {
     setSway(w) { view.sway = w; },
     // 0..1: how bright the cloud is. It goes dim behind sections that are mostly text.
     setDim(d) { view.dim = d; },
+    // true while the page shows no dark window, so there is nothing of the 3D to see.
+    setHidden(v) { hidden = v; },
     // side: 1 = right of the text, -1 = left, 0 = centred. scale: 1 = normal size.
     setPose(side, scale) { view.side = side; view.scale = scale; },
     whenFirstFrame(cb) { if (frames >= 2) cb(); else onFirstFrame = cb; },

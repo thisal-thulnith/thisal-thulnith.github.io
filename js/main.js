@@ -533,6 +533,11 @@ function setupScroll(scene) {
     setOpen(frames[2], openOf(w.top, w.bottom));
     setOpen(frames[3], openOf(rv.top, rv.bottom));
     setOpen(frames[4], openOf(contactTop, Math.max(contactBottom, vh)));
+    // The 3D shows only through the dark windows. With none of them on screen (the light sections) it is not drawn.
+    if (scene.setHidden) {
+      const onScreen = (a, b) => a < vh && b > 0;
+      scene.setHidden(!(onScreen(st.top, st.bottom) || onScreen(tv.top, tv.bottom) || onScreen(w.top, w.bottom) || onScreen(rv.top, rv.bottom) || onScreen(contactTop, Math.max(contactBottom, vh))));
+    }
 
     // The menu marks the section that is in the middle of the screen.
     const ar = aboutEl.getBoundingClientRect(), mid = vh * 0.5;
@@ -620,10 +625,14 @@ function setupScroll(scene) {
     const fr = FRAMES.find((x) => x.tab === tab);
     scrollToEl(topOf(storyEl) + (fr.at + (fr.end - fr.at) * 0.3) * (storyEl.offsetHeight - vh));
   }));
-  window.addEventListener("scroll", update, { passive: true });
-  onScrollFrame = update;
-  window.addEventListener("resize", () => { vh = innerHeight; sizeReel(); update(); });
-  update();
+  // The smooth scroll calls this inside the frame it moves the page in. The browser's own scroll event
+  // fires for the same move, so it only runs when the position has changed since (or with no smooth scroll).
+  let doneY = -1;
+  const run = (force) => { if (force === true || scrollY !== doneY) { doneY = scrollY; update(); } };
+  window.addEventListener("scroll", () => run(), { passive: true });
+  onScrollFrame = () => run();
+  window.addEventListener("resize", () => { vh = innerHeight; sizeReel(); run(true); });
+  run(true);
   return { stopY, jumpY: (name) => topOf(name === "work" ? work : storyEl) + 4 };
 }
 

@@ -40,20 +40,54 @@ export function closeSheet(el = $("#case")) {
 function caseScroll() {
   const panel = $("#case .sheet-panel"), room = panel.scrollHeight - panel.clientHeight;
   $("#cs-bar").style.transform = `scaleX(${room > 0 ? clamp(panel.scrollTop / room, 0, 1) : 0})`;
+  const top = panel.getBoundingClientRect().top;
+  // The header gets a backing once the opening words have scrolled under it.
+  panel.classList.toggle("cs-scrolled", panel.scrollTop > 40);
+  // The tab of the part being read is marked.
+  const secs = $$("[data-sec]", panel);
+  let cur = 0;
+  secs.forEach((el, k) => { if (el.getBoundingClientRect().top - top < panel.clientHeight * 0.35) cur = k; });
+  $$(".cs-tabs a", panel).forEach((a, k) => a.classList.toggle("on", k === cur));
+  // The steps of the architecture light up one after another as they are read.
   const flow = $(".cs-flow", panel);
   if (!flow) return;
-  const box = flow.getBoundingClientRect(), top = panel.getBoundingClientRect().top;
+  const box = flow.getBoundingClientRect();
   const p = clamp((top + panel.clientHeight * 0.62 - box.top) / Math.max(box.height, 1), 0, 1);
   flow.style.setProperty("--p", p.toFixed(3));
-  const steps = $$("li", flow);
+  const steps = $$(":scope > li", flow);
   steps.forEach((li, j) => li.classList.toggle("on", p >= (j + 0.35) / steps.length));
 }
+
+// One part of the case study: a numbered label on the left (on top on a phone), the content beside it.
+const part = (id, no, title, html, extra = "") =>
+  `<section class="cs-sec${extra}" id="cs-${id}" data-sec><header class="cs-sec-head" data-cs><span>${pad2(no)}</span><h3>${esc(title)}</h3></header><div class="cs-sec-body">${html}</div></section>`;
 
 export function openCase(id) {
   const i = projects.findIndex((p) => p.id === id);
   if (i < 0) return;
-  const p = projects[i], next = projects[(i + 1) % projects.length];
+  const p = projects[i], next = projects[(i + 1) % projects.length], t = p.tech || {};
   const body = $("#case-body"), sheet = $("#case"), panel = $(".sheet-panel", sheet);
+  // The parts this project has. Older entries without a `tech` block still get a full page from their steps.
+  const parts = [];
+  parts.push(["overview", "Overview", `
+    ${t.overview ? `<p class="cs-text">${esc(t.overview)}</p>` : ""}
+    <div class="cs-result" data-cs><strong>${esc(p.metric.value)}</strong><span>${esc(p.metric.label)}</span></div>
+    ${t.specs?.length ? `<dl class="cs-specs" data-cs>${t.specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}`]);
+  const arch = t.architecture?.length ? t.architecture : p.flow.map((name) => ({ name, text: "" }));
+  parts.push(["architecture", t.architecture?.length ? "Architecture" : "How it works", `
+    <ol class="cs-flow${t.architecture?.length ? " cs-arch" : ""}">${arch.map((a, j) => `
+      <li><span>${pad2(j + 1)}</span><div><b>${esc(a.name)}</b>${a.text ? `<p>${esc(a.text)}</p>` : ""}</div></li>`).join("")}
+    </ol>`]);
+  if (t.decisions?.length) parts.push(["decisions", "Key decisions", `
+    <div class="cs-cards">${t.decisions.map((d) => `<article class="cs-card" data-cs><h4>${esc(d.title)}</h4><p>${esc(d.text)}</p></article>`).join("")}</div>`]);
+  if (t.challenges?.length) parts.push(["challenges", "Problems solved", `
+    <ol class="cs-probs">${t.challenges.map((c, j) => `
+      <li data-cs><span>${pad2(j + 1)}</span><div><p class="cs-prob"><em>Problem</em>${esc(c.problem)}</p><p class="cs-sol"><em>Solution</em>${esc(c.solution)}</p></div></li>`).join("")}
+    </ol>`]);
+  parts.push(["built", "What I built", `
+    <ol class="cs-built">${p.built.map((line, j) => `<li data-cs><span>${pad2(j + 1)}</span><p>${esc(line)}</p></li>`).join("")}</ol>`]);
+  parts.push(["stack", "Built with", `<ul class="cs-stack" data-cs>${p.stack.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>`]);
+
   body.innerHTML = `
     <header class="cs-hero">
       <p class="cs-kicker"><span>${pad2(i + 1)} / ${pad2(projects.length)}</span>${esc(p.kind)}</p>
@@ -62,30 +96,25 @@ export function openCase(id) {
       <dl class="cs-facts">
         <div><dt>Role</dt><dd>${esc(p.role)}</dd></div>
         <div><dt>Status</dt><dd>${esc(p.status)}</dd></div>
+        <div><dt>Result</dt><dd>${esc(p.metric.value)} <small>${esc(p.metric.label)}</small></dd></div>
         ${p.link ? `<div><dt>Link</dt><dd><a href="${esc(p.link.url)}" target="_blank" rel="noopener">${esc(p.link.label)} ↗</a></dd></div>` : ""}
       </dl>
     </header>
+    <nav class="cs-tabs" aria-label="Parts of this case study">${parts.map(([pid, title], k) => `<a href="#cs-${pid}" data-tab="${pid}"><span>${pad2(k + 1)}</span>${esc(title)}</a>`).join("")}</nav>
     <figure class="cs-shot" data-cs hidden></figure>
-    <section class="cs-sec" data-cs>
-      <h3>The result</h3>
-      <p class="cs-big"><strong>${esc(p.metric.value)}</strong><span>${esc(p.metric.label)}</span></p>
-    </section>
-    <section class="cs-sec">
-      <h3 data-cs>How it works</h3>
-      <ol class="cs-flow">${p.flow.map((step, j) => `<li><span>${pad2(j + 1)}</span><b>${esc(step)}</b></li>`).join("")}</ol>
-    </section>
-    <section class="cs-sec">
-      <h3 data-cs>What I built</h3>
-      <ol class="cs-built">${p.built.map((line, j) => `<li data-cs><span>${pad2(j + 1)}</span><p>${esc(line)}</p></li>`).join("")}</ol>
-    </section>
-    <section class="cs-sec" data-cs>
-      <h3>Built with</h3>
-      <p class="cs-stack">${p.stack.map(esc).join(" <i>/</i> ")}</p>
-    </section>
+    ${parts.map(([pid, title, html], k) => part(pid, k + 1, title, html)).join("")}
     <footer class="cs-end">
       <button class="cs-next" type="button" data-go="${next.id}"><span>Next project</span><strong>${esc(next.title)} →</strong></button>
       <a class="btn btn-lg" href="${esc(site.hire.href)}" data-hire>${esc(site.hire.cta)} <span aria-hidden="true">↗</span></a>
     </footer>`;
+  $("#cs-name", sheet).textContent = p.title;
+  // The tabs scroll the sheet to their part instead of changing the page's address.
+  $$(".cs-tabs a", body).forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    const target = $(`#cs-${a.dataset.tab}`, body);
+    const head = $(".cs-top", sheet).offsetHeight + $(".cs-tabs", body).offsetHeight;
+    panel.scrollTo({ top: target.offsetTop - head - 8, behavior: reduceMotion ? "auto" : "smooth" });
+  }));
   $("[data-go]", body).addEventListener("click", (e) => openCase(e.currentTarget.dataset.go));
   // "Work with me" closes the case study and goes where the page says.
   $("[data-hire]", body).addEventListener("click", (e) => {

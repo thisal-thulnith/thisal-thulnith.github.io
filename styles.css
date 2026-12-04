@@ -1791,3 +1791,103 @@ html.has-cursor input, html.has-cursor textarea, html.has-cursor select, html.ha
 /* The work and contact pages have no frame around their content, so the bar's inner edge makes up the difference. */
 .work-page .nav, .contact-page .nav { padding: 0 calc(var(--gutter) - var(--frame)); }
 .work-page .loader, .contact-page .loader { padding-left: var(--gutter); padding-right: var(--gutter); }
+
+/* ===== v52: the case study, rebuilt for reading ===== */
+/* A sticky header (progress line, the project's name once you scroll, close), then tabs for each part.
+   Each part has its label on the left and a reading column on the right; on a phone they stack. */
+.sheet-panel { --px: clamp(18px, 5vw, 72px); padding: 0 var(--px); scroll-padding-top: 120px; }
+.cs-top { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; margin: 0 calc(var(--px) * -1); padding: 0 var(--px); border-bottom: 1px solid transparent; background: transparent; transition: background-color .3s, border-color .3s; }
+.cs-scrolled .cs-top { background: var(--surface); border-bottom-color: var(--line); }
+.cs-top .cs-bar { position: absolute; left: 0; right: 0; top: 0; margin: 0; }
+.cs-name { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 15px; font-weight: 500; opacity: 0; transform: translateY(6px); transition: opacity .3s, transform .4s var(--ease); }
+.cs-scrolled .cs-name { opacity: 1; transform: none; }
+.cs-top .sheet-close { position: static; float: none; margin: 0 -4px 0 auto; }
+
+.cs-hero { padding: clamp(4px, 2svh, 28px) 0 clamp(28px, 5svh, 52px); }
+.cs-title { margin-top: 12px; font-size: clamp(42px, 7.4vw, 116px); }
+.cs-lead { max-width: 34em; margin-top: clamp(16px, 3svh, 28px); font-size: clamp(17.5px, 1.7vw, 23px); line-height: 1.45; color: var(--ink-2); }
+.cs-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px 28px; margin-top: clamp(22px, 4svh, 36px); }
+.cs-facts dd { font-size: 15.5px; line-height: 1.35; }
+.cs-facts dd small { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+
+.cs-tabs { position: sticky; top: 60px; z-index: 5; display: flex; gap: clamp(18px, 2.6vw, 34px); height: 50px; margin: 0 calc(var(--px) * -1); padding: 0 var(--px); overflow-x: auto; scrollbar-width: none; background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.cs-tabs::-webkit-scrollbar { display: none; }
+.cs-tabs a { display: flex; flex: none; align-items: center; gap: 8px; border-bottom: 2px solid transparent; margin-bottom: -1px; font-size: 14.5px; color: var(--muted); text-decoration: none; white-space: nowrap; transition: color .3s, border-color .3s; }
+.cs-tabs a span { font-size: 11px; font-variant-numeric: tabular-nums; }
+.cs-tabs a:hover { color: var(--ink); }
+.cs-tabs a.on { color: var(--ink); border-bottom-color: var(--accent); }
+.cs-tabs a.on span { color: var(--accent); }
+
+.cs-shot { margin: clamp(24px, 4svh, 40px) 0 0; }
+.cs-sec { grid-template-columns: minmax(170px, 1fr) minmax(0, 3.2fr); gap: 18px clamp(24px, 4vw, 64px); padding: clamp(36px, 6svh, 64px) 0; }
+.cs-tabs + .cs-shot + .cs-sec, .cs-tabs + .cs-sec { border-top: 0; }
+.cs-sec-head { position: sticky; top: 132px; align-self: start; display: grid; gap: 8px; }
+.cs-sec-head span { font-size: 12px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.cs-sec-head h3 { margin: 0; font-size: clamp(19px, 1.6vw, 22px); font-weight: 500; letter-spacing: -.02em; text-transform: none; color: var(--ink); }
+.cs-sec-body { max-width: 780px; }
+.cs-text { max-width: 40em; font-size: clamp(16.5px, 1.25vw, 18px); line-height: 1.68; color: var(--ink-2); }
+.cs-result { margin-top: 26px; }
+.cs-text + .cs-result { margin-top: 30px; }
+.cs-result strong { display: block; font-size: clamp(54px, 7.5vw, 108px); font-weight: 500; letter-spacing: -.06em; line-height: .9; }
+.cs-result span { display: block; max-width: 30em; margin-top: 12px; font-size: 16px; line-height: 1.45; color: var(--ink-2); }
+.cs-specs { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1px; margin: 30px 0 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; }
+/* Each cell draws its own edge, so a short last row leaves blank space, not a grey block. */
+.cs-specs div { padding: 16px 18px 18px; box-shadow: 0 0 0 1px var(--line); }
+.cs-specs dt { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cs-specs dd { margin: 8px 0 0; font-size: 16.5px; line-height: 1.35; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* Architecture: each part of the system, in the order a request passes through it, lit as you read. */
+.cs-flow.cs-arch { gap: 0; }
+.cs-arch li { align-items: flex-start; padding: 0 0 clamp(20px, 3.4svh, 30px); opacity: .55; }
+.cs-arch li:last-child { padding-bottom: 0; }
+.cs-arch li > span { padding-top: 4px; min-width: 20px; }
+.cs-arch b { display: block; font-size: clamp(19px, 1.7vw, 24px); letter-spacing: -.025em; line-height: 1.2; }
+.cs-arch p { margin-top: 6px; max-width: 38em; font-size: 16px; line-height: 1.6; color: var(--ink-2); }
+.cs-arch li::before { top: .3em; }
+
+.cs-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cs-card { padding: 20px 22px 22px; border: 1px solid var(--line); border-radius: 12px; }
+.cs-card h4 { margin: 0; font-size: 18px; font-weight: 500; letter-spacing: -.02em; line-height: 1.25; }
+.cs-card p { margin-top: 10px; font-size: 15.5px; line-height: 1.6; color: var(--ink-2); }
+
+.cs-probs { list-style: none; }
+.cs-probs li { display: grid; grid-template-columns: 44px 1fr; padding: 20px 0; border-top: 1px solid var(--line); }
+.cs-probs li:first-child { border-top: 0; padding-top: 0; }
+.cs-probs li > span { padding-top: 3px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cs-prob, .cs-sol { font-size: 16.5px; line-height: 1.58; }
+.cs-prob { color: var(--ink); }
+.cs-sol { margin-top: 12px; color: var(--ink-2); }
+.cs-prob em, .cs-sol em { display: block; margin-bottom: 4px; font-size: 11.5px; font-style: normal; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.cs-sol em { color: var(--accent); }
+
+.cs-built p { font-size: clamp(16.5px, 1.3vw, 18.5px); line-height: 1.55; }
+.cs-stack { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; font-size: 15px; line-height: 1.2; letter-spacing: 0; }
+.cs-stack li { padding: 9px 13px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); }
+.cs-end { padding: clamp(36px, 6svh, 64px) 0 clamp(36px, 6svh, 60px); }
+.cs-next strong { font-size: clamp(30px, 4.6vw, 68px); }
+
+@media (max-width: 860px) {
+  .cs-cards { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .sheet-panel { scroll-padding-top: 112px; }
+  .cs-top { height: 56px; }
+  .cs-tabs { top: 56px; height: 46px; gap: 20px; }
+  .cs-tabs a { font-size: 14px; }
+  .cs-title { font-size: clamp(38px, 11.5vw, 56px); }
+  .cs-facts { grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+  .cs-sec { grid-template-columns: 1fr; gap: 14px; padding: 32px 0; }
+  .cs-sec-head { position: static; display: flex; align-items: baseline; gap: 10px; }
+  .cs-specs { grid-template-columns: 1fr 1fr; }
+  .cs-specs div { padding: 14px 14px 16px; }
+  .cs-specs dd { font-size: 15.5px; }
+  .cs-probs li, .cs-built li { grid-template-columns: 34px 1fr; }
+  .cs-arch p, .cs-card p { font-size: 15.5px; }
+  .cs-end { flex-direction: column; align-items: stretch; }
+  .cs-end .btn { justify-content: center; }
+}
+/* Phones: the bar's blur would be redrawn over the moving 3D on every frame, which phones struggle with.
+   A near-solid backing reads the same and costs nothing. */
+@media (max-width: 720px), (hover: none) {
+  .nav.solid, .nav.menu-open { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(10, 10, 12, .94); }
+}
