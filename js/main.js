@@ -424,7 +424,7 @@ function setupScroll(scene) {
     hero.style.opacity = String(1 - gone);
     hero.style.transform = `translate3d(0, ${-gone * 60}px, 0)`;
     hero.style.pointerEvents = gone > 0.5 ? "none" : "";
-    let c = 0, step = -1, sway = 0, dim = 1, side = 1, scale = 1, ask = 0, wide = 0, tour = 0, face = 0, floor = 0;
+    let c = 0, step = -1, sway = 0, dim = 1, side = 1, scale = 1, ask = 0, wide = 0, tour = 0, face = 0, floor = 0, hop = 0;
     if (p > HERO) {
       const u = ((p - HERO) / (1 - HERO)) * n;
       const i = Math.min(Math.floor(u), n - 1), f = u - i;
@@ -436,11 +436,17 @@ function setupScroll(scene) {
       // The object swaps sides from one step to the next, and the text swaps with it.
       const here = i % 2 ? -1 : 1;
       side = i < n - 1 ? here - 2 * here * hand(f) : here;
+      // On a phone: out to the side and back while the shape changes, a little smaller on the way.
+      if (innerWidth <= 720 && i < n - 1) {
+        const arc = Math.sin(Math.PI * hand(f));
+        hop = here * 0.3 * arc;
+        scale = 1 - 0.22 * arc;
+      }
     }
 
     // The band and the numbers: the cloud loosens and dims.
     const out = clamp((vh - st.bottom) / (vh * 0.7), 0, 1);
-    if (out > 0) { c = 2; tour = n; dim = 1 - (innerWidth <= 720 ? 0.92 : 0.72) * smooth(out); sway = 0; side = 1 - smooth(out); scale = 1 + 0.3 * smooth(out); }
+    if (out > 0) { c = 2; tour = n; dim = 1 - (innerWidth <= 720 ? 0.8 : 0.72) * smooth(out); sway = 0; side = 1 - smooth(out); scale = 1 + 0.3 * smooth(out); hop = 0; }
 
     // How I think: the points spell the first phrase as the window arrives, fly apart, and settle as the second.
     const tv = pinned(thinkEl);
@@ -543,12 +549,17 @@ function setupScroll(scene) {
       if (innerWidth <= 720 && sIn > 0.5 && g <= 0) {
         top = $(".eyebrow", storyEl).getBoundingClientRect().bottom + 14;
         bottom = $("#rtabs").getBoundingClientRect().top - 14;
-      } else if (innerWidth <= 720 && p > HERO && st.bottom > vh * 0.3) {
+      } else if (innerWidth <= 720 && p > HERO && tIn < 1 && wIn <= 0) {
         top = $(".tour-label").getBoundingClientRect().bottom + 14;
         const cur = steps[Math.max(step, 0)] || steps[0];
         bottom = (cur ? cur.getBoundingClientRect().top : vh * 0.7) - 14;
+        // As the window leaves, the globe does not ride up with it: it holds its place and grows, so the window
+        // rises past it and leaves it at the window's bottom edge, as on a wide screen.
+        const down = Math.max(0, vh - st.bottom) + smooth(out) * vh * 0.1;
+        top += down;
+        bottom += down;
       }
-      scene.setBand(top / vh, bottom / vh);
+      scene.setBand(top / vh, bottom / vh, hop);
     }
     scene.setView(c, heroAmt, photoAmt);
     scene.setAsk(ask);

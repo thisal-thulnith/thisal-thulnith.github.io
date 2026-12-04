@@ -105,6 +105,17 @@ export function createContactScene({ canvas }) {
     pointer.y = (e.clientY / innerHeight) * 2 - 1;
     pointer.t = performance.now() / 1000;
   }, { passive: true });
+  // A finger pulls the points the same way the mouse does.
+  const onTouch = (e) => {
+    const t = e.touches[0];
+    if (!t) return;
+    pointer.x = (t.clientX / innerWidth) * 2 - 1;
+    pointer.y = (t.clientY / innerHeight) * 2 - 1;
+    pointer.t = performance.now() / 1000;
+  };
+  window.addEventListener("touchstart", onTouch, { passive: true });
+  window.addEventListener("touchmove", onTouch, { passive: true });
+  const touchOnly = matchMedia("(hover: none)").matches;
 
   const clock = new THREE.Clock();
   let before = null, frames = 0, onFirst = null, dim = 1, time = 0;
@@ -116,6 +127,8 @@ export function createContactScene({ canvas }) {
     time += dt;
     uniforms.uTime.value = time;
     uniforms.uDim.value = damp(uniforms.uDim.value, dim, 4, dt);
+    // With no finger on the screen, the pull drifts slowly around the sphere by itself.
+    if (touchOnly && performance.now() / 1000 - pointer.t > 2.5) { pointer.x = Math.sin(time * 0.5) * 0.7; pointer.y = Math.cos(time * 0.37) * 0.5 - 0.2; }
     // The sphere sits to the right of the words on a wide screen, and above them on a phone.
     cloud.position.set(narrow ? 0 : 2.5, narrow ? 1.9 : 0.1, 0);
     cloud.scale.setScalar(narrow ? 0.62 : 1);

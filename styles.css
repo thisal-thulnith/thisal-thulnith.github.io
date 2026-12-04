@@ -1749,3 +1749,45 @@ html.has-cursor input, html.has-cursor textarea, html.has-cursor select, html.ha
   .ps-steps { gap: 10px; margin-top: 14px; }
   .ps-steps li { gap: 12px; font-size: 19px; }
 }
+
+/* ===== v51: a menu bar that lines up with the page, a calmer opening screen, and motion on phones ===== */
+/* The bar sits inside the same frame as the dark windows, so the name lines up with the words below it.
+   Once the page moves it becomes a dark bar with the windows' own corners, not a strip across the screen. */
+.nav { inset: var(--frame) var(--frame) auto var(--frame); height: calc(var(--nav-h) - var(--frame)); border: 1px solid transparent; border-radius: calc(var(--panel-r) - 6px); }
+.nav.hide { transform: translateY(calc(-100% - var(--frame) - 4px)); }
+.nav.solid, .nav.menu-open { border-color: rgba(236, 234, 228, .09); }
+.nav.menu-open { border-color: transparent; }
+.brand { font-size: 15.5px; font-weight: 500; letter-spacing: -.015em; }
+.nav-links { gap: clamp(20px, 2.4vw, 34px); }
+.nav-link { font-size: 14.5px; }
+.nav-cta { height: 40px; padding: 0 18px; font-size: 14.5px; margin-left: clamp(4px, 1vw, 14px); }
+
+/* Opening screen: the two numbers in even columns, each label wrapping into even lines. */
+@media (min-width: 721px) {
+  .hero-proof { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); column-gap: clamp(32px, 4vw, 64px); }
+  .hero-proof li { max-width: 15em; }
+  .hero-proof span { text-wrap: balance; }
+  .hero-fields { margin-top: clamp(18px, 3svh, 32px); }
+}
+
+/* Phones: the parts of the work page rise into place as they come up the screen. */
+@media (max-width: 720px) and (prefers-reduced-motion: no-preference) {
+  .rise > * { opacity: 0; transform: translateY(26px); transition: opacity .9s var(--ease), transform 1s var(--ease); }
+  .rise > :nth-child(2) { transition-delay: .07s; }
+  .rise > :nth-child(3) { transition-delay: .14s; }
+  .rise > :nth-child(n+4) { transition-delay: .2s; }
+  .rise.seen > * { opacity: 1; transform: none; }
+  .rise .ps-inline { transform: translateY(26px) scale(.94); transform-origin: left bottom; }
+  .rise.seen .ps-inline { transform: none; }
+  .rise .ps-steps li { opacity: 0; transform: translateX(-14px); transition: opacity .7s var(--ease), transform .8s var(--ease); }
+  .rise.seen .ps-steps li { opacity: 1; transform: none; }
+  .rise.seen .ps-steps li:nth-child(2) { transition-delay: .18s; }
+  .rise.seen .ps-steps li:nth-child(3) { transition-delay: .26s; }
+  .rise.seen .ps-steps li:nth-child(4) { transition-delay: .34s; }
+  .rise.seen .ps-steps li:nth-child(n+5) { transition-delay: .42s; }
+}
+/* The loading screen's name sits where the menu bar's name will be. */
+.loader { padding-left: calc(var(--gutter) + var(--frame)); padding-right: calc(var(--gutter) + var(--frame)); }
+/* The work and contact pages have no frame around their content, so the bar's inner edge makes up the difference. */
+.work-page .nav, .contact-page .nav { padding: 0 calc(var(--gutter) - var(--frame)); }
+.work-page .loader, .contact-page .loader { padding-left: var(--gutter); padding-right: var(--gutter); }

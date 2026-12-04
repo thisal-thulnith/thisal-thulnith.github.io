@@ -130,6 +130,8 @@ export function createWorkScene({ canvas, count }) {
 
   const pointer = { x: 0, y: 0 };
   window.addEventListener("pointermove", (e) => { pointer.x = (e.clientX / innerWidth) * 2 - 1; pointer.y = (e.clientY / innerHeight) * 2 - 1; }, { passive: true });
+  // A touch screen has no mouse: the stack sways gently by itself instead.
+  const touchOnly = matchMedia("(hover: none)").matches;
 
   const clock = new THREE.Clock();
   let target = -1, at = -1, before = null, frames = 0, onFirst = null;
@@ -141,6 +143,7 @@ export function createWorkScene({ canvas, count }) {
     at = damp(at, target, 7, dt);
     uniforms.uAt.value = at;
     uniforms.uTime.value += dt;
+    if (touchOnly) { const t = uniforms.uTime.value; pointer.x = Math.sin(t * 0.4) * 0.9; pointer.y = Math.cos(t * 0.31) * 0.6; }
     // The station you are at comes round to the front: to the right of the words on a wide screen, above them on a phone.
     const face = narrow ? Math.PI / 2 : 0.92;
     cloud.rotation.y = at * TURN - face;

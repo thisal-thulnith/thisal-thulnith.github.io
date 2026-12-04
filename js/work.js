@@ -188,6 +188,13 @@ function setupStories(scene) {
     scrollToEl(target);
   }));
   marks.forEach((b, k) => b.addEventListener("click", () => scrollToEl(list[k].el)));
+  // On a phone there is no turning card, so each part of a story rises into place as it comes up the screen.
+  if (!reduceMotion && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add("seen"); io.unobserve(e.target); }
+    }), { rootMargin: "0px 0px -10% 0px", threshold: 0.05 });
+    $$(".ps-beat, .wp-end > *").forEach((el) => { el.classList.add("rise"); io.observe(el); });
+  }
   window.addEventListener("scroll", update, { passive: true });
   window.addEventListener("resize", update);
   onScroll = update;

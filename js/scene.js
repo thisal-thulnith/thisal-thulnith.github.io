@@ -818,7 +818,7 @@ export function createScene({ canvas, hubs = 7 }) {
   // On a phone: how much of the screen's height is free below the opening words, for the photo (set by the page).
   let heroRoom = 0.5;
   // On a phone: the band of the screen (fractions from the top) the page leaves free for the shape.
-  const band = { top: 0, bottom: 0 };
+  const band = { top: 0, bottom: 0, hop: 0 };
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
@@ -845,6 +845,19 @@ export function createScene({ canvas, hubs = 7 }) {
     pointer.y = ny;
     pointer.t = time;
   }, { passive: true });
+  // A finger counts as the pointer too, also while it scrolls the page: the noise follows it across the photo and the points.
+  const touchOnly = matchMedia("(hover: none)").matches;
+  const onTouch = (e) => {
+    const t = e.touches[0];
+    if (!t) return;
+    const nx = (t.clientX / innerWidth) * 2 - 1, ny = -((t.clientY / innerHeight) * 2 - 1);
+    pointer.v = Math.min(pointer.v + Math.hypot(nx - pointer.x, ny - pointer.y) * 4, 2);
+    pointer.x = nx;
+    pointer.y = ny;
+    pointer.t = time;
+  };
+  window.addEventListener("touchstart", onTouch, { passive: true });
+  window.addEventListener("touchmove", onTouch, { passive: true });
 
   let hold = 0;
   window.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse" && e.button === 0 && !e.target.closest("a, button, input, [role=dialog]")) hold = 1; });
@@ -874,8 +887,10 @@ export function createScene({ canvas, hubs = 7 }) {
     const dt = Math.min(raw, 0.05), slow = Math.min(raw, 0.5);
     time += dt;
     intro = Math.min(1, intro + (started ? slow / 2.4 : 0));
-    pointer.sx = damp(pointer.sx, clamp(pointer.x, -1, 1), 3, slow);
-    pointer.sy = damp(pointer.sy, clamp(pointer.y, -1, 1), 3, slow);
+    // On a touch screen there is no mouse to follow, so once the finger lifts the shape keeps turning slowly by itself.
+    const idle = touchOnly && time - pointer.t > 2.5;
+    pointer.sx = damp(pointer.sx, idle ? Math.sin(time * 0.33) * 0.6 : clamp(pointer.x, -1, 1), idle ? 1 : 3, slow);
+    pointer.sy = damp(pointer.sy, idle ? Math.cos(time * 0.27) * 0.35 : clamp(pointer.y, -1, 1), idle ? 1 : 3, slow);
     // These follow the scroll closely. The scroll itself is already eased, so easing them a lot as well
     // would leave the 3D trailing behind the page.
     morph = damp(morph, clamp(view.c, 0, 5), 5, slow);
@@ -884,7 +899,9 @@ export function createScene({ canvas, hubs = 7 }) {
     const formW = 1;
     const fit = narrow ? (worldW * 0.9) / 5.2 : Math.min((worldH * 0.8) / 5.2, (worldW * 0.56) / 5.2);
     const h = view.hero;
-    const sideX = narrow ? 0 : worldW * lerp(0.21, 0.235, h) * view.side;
+    // On a phone the form stays centred, except while one form hands over to the next: then it swings out
+    // to one side and back, the way it crosses the screen on a wide one.
+    const sideX = narrow ? worldW * band.hop : worldW * lerp(0.21, 0.235, h) * view.side;
     // How much the cloud is the work tree right now. The tree is placed by the page, from the middle of the screen.
     const reelW = clamp(1 - Math.abs(morph - 3), 0, 1);
     const banded = narrow && band.bottom - band.top > 0.12;
@@ -997,7 +1014,7 @@ export function createScene({ canvas, hubs = 7 }) {
     // Whether the photo has been read and turned into points.
     hasPortrait() { return portraitReady; },
     // On a phone, the share of the screen's height left for the photo under the opening words.
-    setBand(top, bottom) { band.top = top; band.bottom = bottom; },
+    setBand(top, bottom, hop = 0) { band.top = top; band.bottom = bottom; band.hop = hop; },
     setHeroRoom(f) { heroRoom = Math.max(0.34, Math.min(0.64, f)); },
     // Draw the two phrases the points spell after the tour.
     setWords,
